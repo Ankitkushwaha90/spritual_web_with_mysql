@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Spiritual Truth{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#7B3F00',
+                            dark: '#5C2F00',
+                            light: '#9A4F00',
+                        },
+                        secondary: '#F5F5DC',
+                        accent: '#FFD700',
+                        text: '#36454F',
+                        background: '#FFFFF0',
+                    },
+                    fontFamily: {
+                        'playfair': ['Playfair Display', 'serif'],
+                        'poppins': ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Debug styles */
+        .debug-outline {
+            outline: 2px solid red !important;
+            outline-offset: 2px;
+        }
+        
+        /* Mobile menu button icon transition */
+        #mobileMenuBtn i {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+        
+        #mobileMenuBtn[aria-expanded="true"] i {
+            transform: rotate(180deg);
+        }
+        
+        #mobileMenuBtn[aria-expanded="true"] .fa-bars {
+            opacity: 0;
+            transform: rotate(90deg);
+        }
+        
+        #mobileMenuBtn[aria-expanded="true"] .fa-times {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+        
+        /* Mobile menu positioning */
+        #mobileMenu {
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            transform: translateX(-100%);
+        }
+        
+        #mobileMenu:not(.-translate-x-full) {
+            transform: translateX(0);
+        }
+        
+        :root {
+            --primary: {{ theme.primary_color|default:'#4F46E5' }};
+            --primary-dark: {{ theme.primary_dark_color|default:'#4338CA' }};
+            --primary-light: {{ theme.primary_light_color|default:'#818CF8' }};
+            --secondary: {{ theme.secondary_color|default:'#10B981' }};
+            --accent: {{ theme.accent_color|default:'#F59E0B' }};
+            --background: {{ theme.background_color|default:'#F9FAFB' }};
+            --text: {{ theme.text_color|default:'#1F2937' }};
+            --text-light: {{ theme.text_light_color|default:'#6B7280' }};
+            --border: {{ theme.border_color|default:'#E5E7EB' }};
+            --sidebar-width: 16rem;
+        }
+        
+        /* Smooth transitions for sidebar */
+        .with-sidebar {
+            transition: padding-left 0.3s ease-in-out;
+            padding-left: 0;
+            width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .with-sidebar {
+                padding-left: 16rem;
+            }
+        }
+        
+        /* Ensure full height for content */
+        .min-h-screen {
+            min-height: 100vh;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            color: var(--accent);
+        }
+        
+        .navbar {
+            background-color: var(--primary);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .nav-item {
+            margin: 0 1rem;
+            position: relative;
+        }
+        
+        .nav-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--primary-light);
+            color: white;
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: var(--primary-light);
+            min-width: 200px;
+            border-radius: 4px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            list-style: none;
+            padding: 0.5rem 0;
+            margin: 0;
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        
+        .dropdown-item {
+            display: block;
+            padding: 0.5rem 1.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-item:hover {
+            background-color: var(--primary-dark);
+            padding-left: 1.8rem;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .footer {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        .social-links {
+            margin: 1rem 0;
+        }
+        
+        .social-link {
+            color: var(--text-light);
+            font-size: 1.5rem;
+            margin: 0 0.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .social-link:hover {
+            color: var(--accent);
+        }
+        
+        /* Mobile Menu Styles */
+        /* Mobile Menu Container */
+        #mobileMenu {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+            will-change: transform;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background-color: var(--primary);
+        }
+        
+        #mobileMenu.translate-x-0 {
+            transform: translateX(0);
+        }
+        
+        /* Mobile menu items */
+        #mobileMenu a {
+            transition: all 0.2s ease;
+            margin: 0.25rem 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            display: block;
+            color: white;
+        }
+        
+        #mobileMenu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        
+        /* Mobile submenu */
+        #mobileVedasMenu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-10px);
+            margin: 0 1rem;
+            padding-left: 1rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #mobileVedasMenu:not(.hidden) {
+            max-height: 500px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Mobile menu button animation */
+        #mobileMenuBtn i {
+            transition: transform 0.3s ease;
+        }
+        
+        #mobileMenuBtn[aria-expanded="true"] i.fa-bars {
+            transform: rotate(90deg);
+        }
+        
+        /* Rotate chevron for dropdown */
+        #mobileVedasBtn .fa-chevron-down {
+            transition: transform 0.3s ease;
+        }
+        
+        #mobileVedasBtn[aria-expanded="true"] .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+        
+        /* Desktop dropdown menu */
+        .dropdown-menu {
+            transition: all 0.2s ease-in-out;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            min-width: 200px;
+            background-color: var(--primary-light);
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .group:hover .dropdown-menu,
+        .group:focus-within .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        /* Smooth transitions for interactive elements */
+        a, button, .transition-colors {
+            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+        
+        /* Focus states for better accessibility */
+        a:focus, button:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        
+        /* Scrollbar styling for WebKit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            /* Hide mobile menu on desktop */
+            #mobileMenu {
+                display: none !important;
+            }
+            
+            /* Show desktop navigation */
+            .desktop-nav {
+                display: flex !important;
+            }
+            
+            .nav-menu {
+                display: flex;
+                align-items: center;
+            }
+            
+            .nav-item {
+                margin: 0 0.5rem;
+            }
+            
+            .mobile-menu-btn {
+                display: none;
+            }
+            
+            .dropdown-menu {
+                position: absolute;
+                display: block;
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(10px);
+                min-width: 200px;
+                background-color: var(--primary-light);
+                border-radius: 0.5rem;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                z-index: 50;
+                margin-left: 0;
+            }
+            
+            .main-content {
+                padding: 1rem;
+                margin-top: 60px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-text min-h-screen flex flex-col" style="background-color: var(--background); color: var(--text);">
+    <!-- Navigation -->
+    <nav class="bg-primary py-4 px-6 shadow-lg fixed w-full z-50" style="background-color: var(--primary); ">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="{% url 'home' %}" class="text-2xl font-playfair font-bold text-secondary hover:text-accent transition-colors duration-300">
+                Spiritual Truth
+            </a>
+            
+            <!-- Mobile menu button (hidden on desktop) -->
+            <button id="mobileMenuBtn" class="md:hidden text-secondary focus:outline-none" aria-expanded="false" aria-controls="mobileMenu" aria-label="Toggle menu">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+            
+            <!-- Desktop Navigation Menu -->
+            <ul class="hidden md:flex space-x-2 lg:space-x-6 z-0">
+                <li class="relative group">
+                    <a href="{% url 'home' %}" class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center">
+                        Home
+                    </a>
+                </li>
+                <li class="relative group">
+                    <a href="{% url 'spirituality:topic_list' %}" class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center">
+                        Topics
+                    </a>
+                </li>
+                <li class="relative group">
+                    <button class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center focus:outline-none" aria-expanded="false" aria-haspopup="true" id="desktopVedasBtn">
+                        Vedas <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                    </button>
+                    <ul class="dropdown-menu absolute left-0 mt-2 w-48 bg-primary-light rounded-md shadow-lg py-1 z-10 hidden group-hover:block" aria-label="Vedas submenu" id="desktopVedasMenu">
+                        <li><a href="#rigved" class="block px-4 py-2 text-sm text-white hover:bg-primary-dark transition-colors duration-300">Rig Veda</a></li>
+                        <li><a href="#yajurved" class="block px-4 py-2 text-sm text-white hover:bg-primary-dark transition-colors duration-300">Yajur Veda</a></li>
+                        <li><a href="#samved" class="block px-4 py-2 text-sm text-white hover:bg-primary-dark transition-colors duration-300">Sama Veda</a></li>
+                        <li><a href="#atharvaved" class="block px-4 py-2 text-sm text-white hover:bg-primary-dark transition-colors duration-300">Atharva Veda</a></li>
+                    </ul>
+                </li>
+                <li class="relative">
+                    <a href="#stotram" class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center">
+                        Stotrams
+                    </a>
+                </li>
+                <li class="relative">
+                    <a href="#about" class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center">
+                        About
+                    </a>
+                </li>
+                <li class="relative">
+                    <a href="#contact" class="px-3 py-2 text-white hover:bg-primary-light rounded-md transition-colors duration-300 inline-flex items-center">
+                        Contact
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Mobile Menu (positioned below navbar) -->
+        <div id="mobileMenu" class="md:hidden fixed top-0 left-0 right-0 bottom-0 transform -translate-x-full transition-all duration-300 ease-in-out bg-gradient-to-b from-primary to-primary-dark opacity-0 pointer-events-none will-change-transform overflow-y-auto">
+            <!-- Close button at the top right -->
+            <div class="flex justify-end p-4">
+                <button id="mobileMenuCloseBtn" class="text-white hover:text-accent focus:outline-none">
+                    <i class="fas fa-times text-2xl"></i>
+                    <span class="sr-only">Close menu</span>
+                </button>
+            </div>
+            
+            <!-- Menu content -->
+            <div class="px-6 py-4 mt-4">
+                <div class="flex flex-col space-y-2">
+                    <a href="{% url 'home' %}" class="text-white hover:bg-primary-light/80 px-4 py-3 rounded-md transition-colors duration-200">Home</a>
+                    <a href="{% url 'spirituality:topic_list' %}" class="text-white hover:bg-primary-light/80 px-4 py-3 rounded-md transition-colors duration-200">Topics</a>
+                    <div class="relative">
+                        <button id="mobileVedasBtn" class="w-full text-left text-white hover:bg-primary-light/80 px-4 py-3 rounded-md flex items-center justify-between transition-colors duration-200" aria-expanded="false" aria-controls="mobileVedasMenu">
+                            <span>Vedas</span>
+                            <i class="fas fa-chevron-down text-xs transform transition-transform duration-200" id="vedasMenuIcon"></i>
+                        </button>
+                        <div id="mobileVedasMenu" class="hidden pl-4 mt-1 space-y-1">
+                            <a href="#rigved" class="block text-white/90 hover:text-white hover:bg-primary-light/50 px-4 py-2 rounded-md transition-colors duration-200">Rig Veda</a>
+                            <a href="#yajurved" class="block text-white/90 hover:text-white hover:bg-primary-light/50 px-4 py-2 rounded-md transition-colors duration-200">Yajur Veda</a>
+                            <a href="#samved" class="block text-white/90 hover:text-white hover:bg-primary-light/50 px-4 py-2 rounded-md transition-colors duration-200">Sama Veda</a>
+                            <a href="#atharvaved" class="block text-white/90 hover:text-white hover:bg-primary-light/50 px-4 py-2 rounded-md transition-colors duration-200">Atharva Veda</a>
+                        </div>
+                    </div>
+                    <a href="#stotram" class="text-white hover:bg-primary-light/80 px-4 py-3 rounded-md transition-colors duration-200">Stotrams</a>
+                    <a href="#about" class="text-white hover:bg-primary-light/80 px-4 py-3 rounded-md transition-colors duration-200">About</a>
+                    <a href="#contact" class="text-white hover:bg-primary-light/80 px-4 py-3 rounded-md transition-colors duration-200">Contact</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const mobileMenu = document.getElementById('mobileMenu');
+                const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+                const mobileMenuCloseBtn = document.getElementById('mobileMenuCloseBtn');
+                
+                function toggleMobileMenu(show) {
+                    const currentState = mobileMenu.getAttribute('aria-expanded') === 'true';
+                    const isExpanded = show ?? !currentState;
+                    
+                    // Update menu state
+                    mobileMenu.setAttribute('aria-expanded', isExpanded);
+                    
+                    if (isExpanded) {
+                        mobileMenu.classList.remove('opacity-0', 'pointer-events-none', '-translate-x-full');
+                        mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
+                        document.body.classList.add('overflow-hidden');
+                    } else {
+                        mobileMenu.classList.add('opacity-0', 'pointer-events-none', '-translate-x-full');
+                        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                        document.body.classList.remove('overflow-hidden');
+                    }
+                    
+                    // Toggle menu icon with transition
+                    const icon = mobileMenuBtn?.querySelector('i');
+                    if (icon) {
+                        // Force reflow to ensure the transition works
+                        void icon.offsetWidth;
+                        
+                        if (isExpanded) {
+                            icon.classList.remove('fa-bars');
+                            icon.classList.add('fa-times');
+                        } else {
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    }
+                }
+                
+                // Toggle menu with hamburger button
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleMobileMenu();
+                    });
+                }
+                
+                // Close menu with close button
+                if (mobileMenuCloseBtn) {
+                    mobileMenuCloseBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        // Explicitly set menu to close and update the menu button icon
+                        if (mobileMenuBtn) {
+                            const icon = mobileMenuBtn.querySelector('i');
+                            if (icon) {
+                                icon.classList.remove('fa-times');
+                                icon.classList.add('fa-bars');
+                            }
+                            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        }
+                        toggleMobileMenu(false);
+                    });
+                }
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn?.contains(e.target)) {
+                        // Update menu button icon when closing by clicking outside
+                        if (mobileMenuBtn) {
+                            const icon = mobileMenuBtn.querySelector('i');
+                            if (icon) {
+                                icon.classList.remove('fa-times');
+                                icon.classList.add('fa-bars');
+                            }
+                            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        }
+                        toggleMobileMenu(false);
+                    }
+                });
+            });
+        </script>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-20 px-4 sm:px-6 lg:px-8 bg-background">
+        <div class="max-w-7xl mx-auto w-full">
+            {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                        <div class="message {% if message.tags %}{{ message.tags }}{% else %}info{% endif %} p-4 rounded-lg text-white mb-2 last:mb-0">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col items-center text-center">
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="{% url 'home' %}" class="text-secondary hover:text-accent transition-colors">Home</a>
+                    <a href="{% url 'spirituality:topic_list' %}" class="text-secondary hover:text-accent transition-colors">Topics</a>
+                    <a href="#" class="text-secondary hover:text-accent transition-colors">About</a>
+                    <a href="#" class="text-secondary hover:text-accent transition-colors">Contact</a>
+                </div>
+                <div class="flex space-x-6 mb-6">
+                    <a href="#" class="text-white hover:text-accent transition-colors duration-300 text-xl" aria-label="Facebook">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="text-white hover:text-accent transition-colors duration-300 text-xl" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="text-white hover:text-accent transition-colors duration-300 text-xl" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="text-white hover:text-accent transition-colors duration-300 text-xl" aria-label="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+                <div class="border-t border-secondary/20 mt-8 pt-6 text-center text-secondary/60 text-sm">
+                    <p>&copy; 2023 Spiritual Truth. All rights reserved.</p>
+                </div>
+                <div class="flex space-x-4 text-sm text-gray-300">
+                    <a href="#" class="bg-secondary text-primary px-6 py-2 rounded-full font-medium hover:bg-accent hover:text-primary transition-colors">
+                        Sign In
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Main initialization when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Menu elements
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileVedasBtn = document.getElementById('mobileVedasBtn');
+            const mobileVedasMenu = document.getElementById('mobileVedasMenu');
+            const vedasMenuIcon = document.getElementById('vedasMenuIcon');
+            const desktopVedasBtn = document.getElementById('desktopVedasBtn');
+            const desktopVedasMenu = document.getElementById('desktopVedasMenu');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            
+            // Debug: Log elements for verification
+            console.log('Mobile Menu Button:', mobileMenuBtn);
+            console.log('Mobile Menu:', mobileMenu);
+            
+            // Toggle mobile menu with error handling
+            if (mobileMenuBtn && mobileMenu) {
+                console.log('Initializing mobile menu...');
+                
+                // Add a test class to verify the button is found
+                mobileMenuBtn.classList.add('debug-outline');
+                
+                mobileMenuBtn.addEventListener('click', function(e) {
+                    console.log('Menu button clicked');
+                    e.stopPropagation();
+                    
+                    // Toggle aria-expanded state
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    const newState = !isExpanded;
+                    this.setAttribute('aria-expanded', newState);
+                    
+                    console.log('Menu state - New:', newState, 'Old:', isExpanded);
+                    
+                    if (newState) {
+                        // Opening menu
+                        console.log('Opening menu...');
+                        mobileMenu.classList.remove('opacity-0', 'pointer-events-none', '-translate-x-full');
+                        mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
+                        document.body.classList.add('overflow-hidden');
+                    } else {
+                        // Closing menu
+                        console.log('Closing menu...');
+                        mobileMenu.classList.add('opacity-0', 'pointer-events-none', '-translate-x-full');
+                        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                        document.body.classList.remove('overflow-hidden');
+                    }
+                    
+                    // Toggle menu icon
+                    const icon = this.querySelector('i');
+                    console.log('Menu icon:', icon);
+                    
+                    if (icon) {
+                        if (newState) {
+                            icon.classList.remove('fa-bars');
+                            icon.classList.add('fa-times');
+                            console.log('Changed icon to X');
+                        } else {
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                            console.log('Changed icon to bars');
+                        }
+                    } else {
+                        console.warn('Menu icon not found!');
+                    }
+                });
+            }
+            
+            // Toggle mobile Vedas submenu
+            if (mobileVedasBtn && mobileVedasMenu && vedasMenuIcon) {
+                mobileVedasBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    this.setAttribute('aria-expanded', !isExpanded);
+                    mobileVedasMenu.classList.toggle('hidden');
+                    
+                    // Rotate chevron icon
+                    vedasMenuIcon.classList.toggle('rotate-180');
+                });
+            }
+            
+            // Toggle desktop Vedas submenu on hover/focus
+            if (desktopVedasBtn && desktopVedasMenu) {
+                desktopVedasBtn.addEventListener('mouseenter', () => {
+                    desktopVedasMenu.classList.remove('hidden');
+                });
+                
+                desktopVedasBtn.addEventListener('focus', () => {
+                    desktopVedasMenu.classList.remove('hidden');
+                });
+                
+                // Hide when mouse leaves the dropdown area
+                desktopVedasMenu.addEventListener('mouseleave', () => {
+                    desktopVedasMenu.classList.add('hidden');
+                });
+                
+                // Close when clicking outside on desktop
+                document.addEventListener('click', (e) => {
+                    if (!desktopVedasBtn.contains(e.target) && !desktopVedasMenu.contains(e.target)) {
+                        desktopVedasMenu.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // Make toggleSidebar function globally available
+            window.toggleSidebar = function() {
+                const toggleIcon = document.getElementById('sidebar-toggle-icon');
+                const isOpen = sidebar.classList.toggle('translate-x-0');
+                
+                if (isOpen) {
+                    if (overlay) {
+                        overlay.style.opacity = '1';
+                        overlay.style.visibility = 'visible';
+                    }
+                    document.body.style.overflow = 'hidden';
+                    if (toggleIcon) {
+                        toggleIcon.classList.remove('fa-bars');
+                        toggleIcon.classList.add('fa-times');
+                    }
+                    // Close mobile menu if open
+                    if (mobileMenu && !mobileMenu.classList.contains('-translate-x-full')) {
+                        mobileMenu.classList.add('-translate-x-full');
+                        if (mobileMenuBtn) {
+                            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                            const icon = mobileMenuBtn.querySelector('i');
+                            if (icon) {
+                                icon.classList.remove('fa-times');
+                                icon.classList.add('fa-bars');
+                            }
+                        }
+                    }
+                } else {
+                    if (overlay) {
+                        overlay.style.opacity = '0';
+                        overlay.style.visibility = 'hidden';
+                    }
+                    document.body.style.overflow = '';
+                    if (toggleIcon) {
+                        toggleIcon.classList.remove('fa-times');
+                        toggleIcon.classList.add('fa-bars');
+                    }
+                }
+            }
+
+            // Handle window resize
+            function handleResize() {
+                // Reset mobile menu on larger screens
+                if (window.innerWidth >= 768) {
+                    if (mobileMenu) {
+                        mobileMenu.classList.add('-translate-x-full');
+                    }
+                    if (mobileMenuBtn) {
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        const icon = mobileMenuBtn.querySelector('i');
+                        if (icon) {
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    }
+                    
+                    // Reset mobile Vedas menu
+                    if (mobileVedasMenu) {
+                        mobileVedasMenu.classList.add('hidden');
+                    }
+                    if (mobileVedasBtn) {
+                        mobileVedasBtn.setAttribute('aria-expanded', 'false');
+                    }
+                    if (vedasMenuIcon) {
+                        vedasMenuIcon.classList.remove('rotate-180');
+                    }
+                    
+                    // Re-enable body scroll
+                    document.body.style.overflow = '';
+                }
+            }
+            
+            window.addEventListener('resize', handleResize);
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(e) {
+                if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    if (!mobileMenu.classList.contains('-translate-x-full')) {
+                        mobileMenu.classList.add('opacity-0', 'pointer-events-none', '-translate-x-full');
+                        mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        document.body.classList.remove('overflow-hidden');
+                        
+                        const icon = mobileMenuBtn.querySelector('i');
+                        if (icon) {
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    }
+                }
+            });
+            
+            // Close mobile menu when a menu item is clicked
+            const mobileMenuLinks = document.querySelectorAll('#mobileMenu a');
+            mobileMenuLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none', '-translate-x-full');
+                    mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    document.body.classList.remove('overflow-hidden');
+                    
+                    const icon = mobileMenuBtn.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+            });
+            
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#' || targetId.startsWith('#')) {
+                        e.preventDefault();
+                        
+                        if (targetId !== '#') {
+                            const targetElement = document.querySelector(targetId);
+                            if (targetElement) {
+                                // Close mobile menu if open
+                                if (mobileMenu && !mobileMenu.classList.contains('-translate-x-full')) {
+                                    mobileMenu.classList.add('-translate-x-full');
+                                    if (mobileMenuBtn) {
+                                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                                        const icon = mobileMenuBtn.querySelector('i');
+                                        if (icon) {
+                                            icon.classList.remove('fa-times');
+                                            icon.classList.add('fa-bars');
+                                        }
+                                    }
+                                    document.body.style.overflow = '';
+                                }
+                                
+                                // Smooth scroll to target
+                                window.scrollTo({
+                                    top: targetElement.offsetTop - 80, // Account for fixed header
+                                    behavior: 'smooth'
+                                });
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,78 @@
+{% extends 'spirituality/base.html' %}
+
+{% block title %}Welcome to Spiritual Journey{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary py-16 mb-12" style="background-color: var(--primary);">
+    <div class="container mx-auto px-6 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4 text-secondary">Embark on a Spiritual Journey</h1>
+        <p class="text-xl mb-8 max-w-3xl mx-auto text-secondary/90">Discover profound wisdom, ancient teachings, and transformative practices to nurture your soul.</p>
+        <a href="{% url 'spirituality:topic_list' %}" class="bg-secondary text-primary px-8 py-3 rounded-full font-semibold hover:bg-accent hover:text-primary transition duration-300">
+            Explore Topics
+        </a>
+    </div>
+</div>
+
+<!-- Featured Content -->
+<div class="mb-16">
+    <h2 class="text-3xl font-bold text-center mb-8 text-text">Featured Content</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for content in featured_contents %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            {% if content.image %}
+            <div class="h-48 overflow-hidden">
+                <img src="{{ content.image.url }}" alt="{{ content.title }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+            </div>
+            {% endif %}
+            <div class="p-6">
+                <h3 class="text-xl font-semibold mb-2 text-text">{{ content.title }}</h3>
+                <p class="text-text/80 mb-4 line-clamp-3">{{ content.content|truncatewords:20 }}</p>
+                <a href="{% url 'spirituality:content_detail' topic_slug=content.subtopic.topic.slug subtopic_slug=content.subtopic.slug pk=content.pk %}" 
+                   class="text-primary hover:text-accent font-medium inline-flex items-center group">
+                    Read More
+                    <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="col-span-3 text-center text-text/60">No featured content available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Topics -->
+<div class="mb-16">
+    <h2 class="text-3xl font-bold text-center mb-8 text-text">Recent Topics</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for topic in recent_topics %}
+        <a href="{% url 'spirituality:topic_detail' slug=topic.slug %}" 
+           class="bg-white rounded-xl shadow-md p-6 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+            {% if topic.image %}
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden ring-2 ring-primary/20">
+                <img src="{{ topic.image.url }}" alt="{{ topic.title }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+            </div>
+            {% else %}
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                <i class="fas fa-book-open text-3xl text-primary"></i>
+            </div>
+            {% endif %}
+            <h3 class="text-xl font-semibold mb-2 text-text">{{ topic.title }}</h3>
+            <p class="text-text/70 text-sm line-clamp-2">{{ topic.description }}</p>
+        </a>
+        {% empty %}
+        <p class="col-span-4 text-center text-text/60">No topics available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="bg-primary/5 rounded-xl p-8 text-center border border-primary/10">
+    <h2 class="text-2xl font-bold mb-4 text-text">Start Your Spiritual Journey Today</h2>
+    <p class="text-text/80 mb-6 max-w-2xl mx-auto">Join our community of seekers and explore the depths of spiritual wisdom.</p>
+    <a href="{% url 'spirituality:topic_list' %}" class="bg-primary text-white px-8 py-3 rounded-full font-semibold hover:bg-primary-dark transition duration-300 inline-flex items-center mx-auto">
+        Browse All Topics
+        <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+    </a>
+</div>
+{% endblock %}

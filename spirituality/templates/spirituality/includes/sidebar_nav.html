@@ -1,0 +1,161 @@
+<!-- Sidebar Navigation -->
+<aside id="sidebar" class="sidebar fixed top-0 left-0 h-screen w-64 bg-white shadow-lg z-40 overflow-y-auto transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+    <div class="p-4 border-b border-gray-100 bg-primary text-white">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">
+                {% if subtopic %}
+                    {{ topic.title }}
+                {% else %}
+                    {{ topic.title }}
+                {% endif %}
+            </h2>
+            <button onclick="toggleSidebar()" 
+                    class="p-1.5 rounded-full text-white/70 hover:bg-white/10 hover:text-white 
+                           focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-1
+                           transition-all duration-200 ease-in-out"
+                    aria-label="Close navigation">
+                <i class="fas fa-times w-5 h-5 flex items-center justify-center"></i>
+            </button>
+        </div>
+    </div>
+    <nav class="p-4 flex-1 overflow-y-auto">
+        <ul class="space-y-1">
+            {% for st in subtopics %}
+            <li>
+                <a href="{% url 'spirituality:subtopic_detail' topic_slug=topic.slug subtopic_slug=st.slug %}" 
+                   class="group flex items-center justify-between px-3 py-2.5 text-gray-700 hover:bg-gray-100 rounded-md 
+                          transition-all duration-200 ease-in-out
+                          focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-1 focus:bg-gray-50
+                          {% if subtopic and st.slug == subtopic.slug %}bg-gray-100 text-primary font-medium{% endif %}">
+                    <span>{{ st.title }}</span>
+                    {% if st.contents.exists %}
+                    <span class="text-xs bg-gray-200 text-gray-700 font-medium rounded-full px-2 py-0.5 ml-2 transition-colors duration-200 group-hover:bg-gray-300">
+                        {{ st.contents.count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</aside>
+
+<!-- Sidebar Overlay (Mobile) -->
+<div id="sidebar-overlay" class="sidebar-overlay fixed inset-0 bg-black/50 z-30 hidden" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar Toggle Button (Visible on mobile and medium screens) -->
+<button id="sidebar-toggle" 
+        class="fixed bottom-6 right-6 z-20 w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center
+               hover:bg-primary-dark hover:shadow-xl transition-all duration-200 ease-in-out
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/80
+               active:bg-primary-dark/90 active:scale-95 transform md:left-4 md:right-auto"
+        aria-label="Toggle navigation menu">
+    <i id="sidebar-toggle-icon" class="fas fa-bars text-xl transition-transform duration-200"></i>
+</button>
+
+<script>
+// Toggle sidebar on mobile and medium screens
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const toggleIcon = document.getElementById('sidebar-toggle-icon');
+    const body = document.body;
+    const isOpen = sidebar.classList.toggle('translate-x-0');
+    
+    if (isOpen) {
+        overlay.style.opacity = '1';
+        overlay.style.visibility = 'visible';
+        body.style.overflow = 'hidden';
+        toggleIcon.classList.remove('fa-bars');
+        toggleIcon.classList.add('fa-times');
+        if (window.innerWidth >= 768) {
+            document.documentElement.style.setProperty('--sidebar-width', '16rem');
+        }
+    } else {
+        overlay.style.opacity = '0';
+        overlay.style.visibility = 'hidden';
+        body.style.overflow = '';
+        toggleIcon.classList.remove('fa-times');
+        toggleIcon.classList.add('fa-bars');
+        if (window.innerWidth >= 768) {
+            document.documentElement.style.setProperty('--sidebar-width', '0');
+        }
+    }
+}
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener('click', function(event) {
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    if (window.innerWidth < 768 && 
+        !sidebar.contains(event.target) && 
+        !toggleBtn.contains(event.target) &&
+        event.target === overlay) {
+        toggleSidebar();
+    }
+});
+
+// Initialize sidebar state
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth >= 768) {
+        sidebar.classList.add('open');
+    }
+    
+    // Add click event to mobile menu button
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleSidebar);
+    }
+});
+
+// Handle window resize and initial load
+function handleResize() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const toggleIcon = document.getElementById('sidebar-toggle-icon');
+    
+    if (window.innerWidth >= 768) {
+        // Medium screens and up
+        sidebar.classList.remove('translate-x-0');
+        overlay.style.opacity = '0';
+        overlay.style.visibility = 'hidden';
+        document.body.style.overflow = '';
+        toggleIcon.classList.remove('fa-times');
+        toggleIcon.classList.add('fa-bars');
+    } else {
+        // Small screens
+        sidebar.classList.remove('translate-x-0');
+    }
+}
+
+// Initial setup
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    // Set initial state
+    handleResize();
+    
+    // Add click event to mobile menu button
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleSidebar);
+    }
+    
+    // Close sidebar when clicking on a link (for mobile)
+    const navLinks = sidebar.querySelectorAll('a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        });
+    });
+});
+
+// Handle window resize
+window.addEventListener('resize', handleResize);
+</script>

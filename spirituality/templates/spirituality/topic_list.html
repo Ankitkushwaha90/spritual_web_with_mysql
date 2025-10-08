@@ -1,0 +1,106 @@
+{% extends 'spirituality/base.html' %}
+
+{% block title %}Spiritual Topics - Explore Wisdom{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-playfair font-bold text-text mb-8 text-center">Spiritual Topics</h1>
+    
+    <!-- Search Bar -->
+    <form method="get" class="mb-12 max-w-2xl mx-auto">
+        <div class="flex shadow-lg rounded-lg overflow-hidden">
+            <input type="text" 
+                   name="q" 
+                   value="{{ request.GET.q }}" 
+                   class="flex-grow px-6 py-3 focus:outline-none text-text rounded-l-lg" 
+                   placeholder="Search topics...">
+            <button type="submit" class="bg-primary hover:bg-primary-dark text-secondary px-6 py-3 transition-colors duration-300 flex items-center">
+                <i class="fas fa-search"></i>
+                <span class="ml-2">Search</span>
+            </button>
+        </div>
+    </form>
+
+    <!-- Topics Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for topic in object_list %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-primary/10">
+            {% if topic.image %}
+            <div class="h-48 overflow-hidden">
+                <img src="{{ topic.image.url }}" alt="{{ topic.title }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+            </div>
+            {% else %}
+            <div class="h-48 bg-gradient-to-r from-primary to-primary-dark/80 flex items-center justify-center">
+                <i class="fas fa-book-open text-6xl text-secondary/30"></i>
+            </div>
+            {% endif %}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <h2 class="text-xl font-playfair font-bold text-text">{{ topic.title }}</h2>
+                    <span class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full">
+                        {{ topic.subtopics.count }} Subtopics
+                    </span>
+                </div>
+                <p class="text-text/80 mb-4 line-clamp-3">{{ topic.description|truncatewords:30 }}</p>
+                <div class="flex justify-end">
+                    <a href="{% url 'spirituality:topic_detail' slug=topic.slug %}" 
+                       class="text-primary hover:text-accent font-medium inline-flex items-center group transition-colors">
+                        Explore More
+                        <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-3 text-center py-16 bg-white/5 rounded-xl border-2 border-dashed border-primary/20">
+            <i class="fas fa-inbox text-5xl text-text/40 mb-4"></i>
+            <p class="text-text/70 text-lg">No topics found.</p>
+            {% if request.GET.q %}
+            <p class="text-text/50 mt-2">Try a different search term or check back later.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="mt-8 flex justify-center">
+        <nav class="flex items-center space-x-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" 
+                   class="px-4 py-2 border border-primary/20 rounded-md text-text hover:bg-primary/5 transition-colors">
+                    &laquo; Previous
+                </a>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="px-4 py-2 bg-primary text-secondary rounded-md">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" 
+                       class="px-4 py-2 border border-primary/20 rounded-md text-text hover:bg-primary/5 transition-colors">
+                        {{ num }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" 
+                   class="px-4 py-2 border border-primary/20 rounded-md text-text hover:bg-primary/5 transition-colors">
+                    Next &raquo;
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% if user.is_authenticated and user.is_staff %}
+<div class="mt-8 text-center">
+    <a href="{% url 'spirituality:topic_create' %}" 
+       class="inline-flex items-center px-6 py-3 bg-primary hover:bg-primary-dark text-secondary rounded-full font-medium transition-colors duration-300">
+        <i class="fas fa-plus mr-2"></i> Add New Topic
+    </a>
+</div>
+{% endif %}
+{% endblock %}

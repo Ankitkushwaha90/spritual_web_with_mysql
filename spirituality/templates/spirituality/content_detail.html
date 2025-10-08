@@ -1,0 +1,321 @@
+{% extends 'spirituality/base.html' %}
+
+{% block title %}{{ content.title }} - {{ content.subtopic.title }} | Spiritual Journey{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media (min-width: 768px) {
+        .with-sidebar {
+            padding-left: 16rem;
+        }
+        .sidebar {
+            transform: translateX(0) !important;
+        }
+    }
+    .sidebar {
+        transition: transform 0.3s ease-in-out;
+        transform: translateX(-100%);
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar-overlay {
+        transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+    }
+    .sidebar-overlay.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen">
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebar-overlay" class="sidebar-overlay fixed inset-0 bg-black/50 z-30 hidden" onclick="toggleSidebar()"></div>
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-40 overflow-y-auto">
+        <div class="p-4 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold text-text">Modules</h2>
+                <button onclick="toggleSidebar()" class="md:hidden text-text/70 hover:text-text">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <nav class="p-4">
+            <ul class="space-y-2">
+                {% for module in content.subtopic.topic.modules.all %}
+                <li>
+                    <a href="{% url 'spirituality:topic_detail' slug=content.subtopic.topic.slug %}#module-{{ module.id }}" 
+                       class="block px-4 py-2 text-text/80 hover:bg-primary/5 hover:text-primary rounded-md transition-colors">
+                        {{ module.title }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="with-sidebar">
+        <!-- Mobile Menu Button -->
+        <button id="sidebar-toggle" class="fixed bottom-6 right-6 md:hidden z-20 w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+        
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+            <article class="bg-white shadow-md rounded-lg overflow-hidden mb-12">
+    <!-- Breadcrumb Navigation -->
+    <nav class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3 text-sm">
+            <li class="inline-flex items-center">
+                <a href="{% url 'home' %}" class="text-indigo-600 hover:text-indigo-800 inline-flex items-center">
+                    <i class="fas fa-home mr-1"></i>
+                    Home
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <a href="{% url 'spirituality:topic_detail' slug=content.subtopic.topic.slug %}" class="text-indigo-600 hover:text-indigo-800">
+                        {{ content.subtopic.topic.title }}
+                    </a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <a href="{% url 'spirituality:subtopic_detail' topic_slug=content.subtopic.topic.slug subtopic_slug=content.subtopic.slug %}" class="text-indigo-600 hover:text-indigo-800">
+                        {{ content.subtopic.title }}
+                    </a>
+                </div>
+            </li>
+            <li aria-current="page">
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <span class="text-gray-500">{{ content.title|truncatechars:30 }}</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Content Header -->
+    <header class="px-6 py-6">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{{ content.title }}</h1>
+                <div class="flex items-center text-sm text-gray-500 mb-4">
+                    <span class="inline-flex items-center">
+                        <i class="far fa-calendar-alt mr-1"></i> {{ content.updated_at|date:"F j, Y" }}
+                    </span>
+                    <span class="mx-2">•</span>
+                    <a href="{% url 'spirituality:topic_detail' slug=content.subtopic.topic.slug %}" 
+                       class="text-indigo-600 hover:text-indigo-800">
+                        {{ content.subtopic.topic.title }}
+                    </a>
+                    <span class="mx-2">•</span>
+                    <a href="{% url 'spirituality:subtopic_detail' topic_slug=content.subtopic.topic.slug subtopic_slug=content.subtopic.slug %}" 
+                       class="text-indigo-600 hover:text-indigo-800">
+                        {{ content.subtopic.title }}
+                    </a>
+                </div>
+            </div>
+            
+            {# Edit button removed #}
+        </div>
+        
+        {% if content.image %}
+        <div class="w-full h-96 overflow-hidden rounded-lg mb-6">
+            <img src="{{ content.image.url }}" alt="{{ content.title }}" class="w-full h-full object-cover">
+        </div>
+        {% endif %}
+    </header>
+
+    <!-- Content Body -->
+    <div class="px-6 pb-8">
+        <div class="prose max-w-none text-gray-700 mb-8">
+            {{ content.content|linebreaks }}
+        </div>
+        
+        <!-- Tags/Categories -->
+        <div class="flex flex-wrap gap-2 mb-8">
+            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full">
+                {{ content.subtopic.topic.title }}
+            </span>
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded-full">
+                {{ content.subtopic.title }}
+            </span>
+            {% if content.is_featured %}
+            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full">
+                <i class="fas fa-star mr-1"></i> Featured
+            </span>
+            {% endif %}
+        </div>
+        
+        <!-- Share Buttons -->
+        <div class="border-t border-b border-gray-200 py-4 my-6">
+            <div class="flex flex-wrap items-center justify-between">
+                <span class="text-sm font-medium text-gray-700">Share this content:</span>
+                <div class="flex space-x-2 mt-2 sm:mt-0">
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                       target="_blank" 
+                       class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ content.title }}" 
+                       target="_blank" 
+                       class="w-10 h-10 rounded-full bg-blue-400 text-white flex items-center justify-center hover:bg-blue-500 transition-colors">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.build_absolute_uri }}&title={{ content.title }}" 
+                       target="_blank" 
+                       class="w-10 h-10 rounded-full bg-blue-700 text-white flex items-center justify-center hover:bg-blue-800 transition-colors">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                    <a href="whatsapp://send?text={{ content.title }} {{ request.build_absolute_uri }}" 
+                       target="_blank" 
+                       class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 transition-colors">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+        <div class="flex flex-col sm:flex-row justify-between">
+            {% if prev_content %}
+            <a href="{% url 'spirituality:content_detail' topic_slug=prev_content.subtopic.topic.slug subtopic_slug=prev_content.subtopic.slug pk=prev_content.pk %}" 
+               class="group inline-flex items-center mb-4 sm:mb-0 px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <i class="fas fa-arrow-left mr-2"></i>
+                <span>Previous: {{ prev_content.title|truncatechars:30 }}</span>
+            </a>
+            {% else %}
+            <div></div>
+            {% endif %}
+            
+            {% if next_content %}
+            <a href="{% url 'spirituality:content_detail' topic_slug=next_content.subtopic.topic.slug subtopic_slug=next_content.subtopic.slug pk=next_content.pk %}" 
+               class="group inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <span>Next: {{ next_content.title|truncatechars:30 }}</span>
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+            </article>
+        </div>
+    </div>
+</div>
+
+<!-- Related Content -->
+{% with related_contents=content.get_related_content %}
+{% if related_contents %}
+<section class="max-w-4xl mx-auto mb-12">
+    <h2 class="text-2xl font-bold mb-6">You May Also Like</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for related in related_contents %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+            {% if related.image %}
+            <img src="{{ related.image.url }}" alt="{{ related.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="h-48 bg-gradient-to-r from-indigo-400 to-purple-500 flex items-center justify-center">
+                <i class="fas fa-book-open text-5xl text-white opacity-75"></i>
+            </div>
+            {% endif %}
+            <div class="p-6">
+                <h3 class="text-xl font-semibold mb-2">
+                    <a href="{% url 'spirituality:content_detail' topic_slug=related.subtopic.topic.slug subtopic_slug=related.subtopic.slug pk=related.pk %}" 
+                       class="hover:text-indigo-600 transition-colors">
+                        {{ related.title }}
+                    </a>
+                </h3>
+                <p class="text-sm text-gray-500 mb-3">
+                    {{ related.subtopic.topic.title }} • {{ related.subtopic.title }}
+                </p>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                    {{ related.content|striptags|truncatewords:20 }}
+                </p>
+                <a href="{% url 'spirituality:content_detail' topic_slug=related.subtopic.topic.slug subtopic_slug=related.subtopic.slug pk=related.pk %}" 
+                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                    Read More <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle sidebar on mobile
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('hidden');
+        
+        if (sidebar.classList.contains('open')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
+
+    // Initialize sidebar toggle button
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        // Initialize sidebar state
+        if (window.innerWidth >= 768) {
+            sidebar.classList.add('open');
+        }
+
+        // Toggle sidebar when button is clicked
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleSidebar();
+            });
+        }
+
+        // Close sidebar when clicking on a link (for mobile)
+        const navLinks = document.querySelectorAll('#sidebar a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+
+        // Handle window resize
+        function handleResize() {
+            if (window.innerWidth >= 768) {
+                sidebar.classList.add('open');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            } else {
+                if (!sidebar.classList.contains('open')) {
+                    overlay.classList.add('hidden');
+                }
+            }
+        }
+
+        // Initial check
+        handleResize();
+        
+        // Add resize event listener
+        window.addEventListener('resize', handleResize);
+    });
+</script>
+{% endblock %}
